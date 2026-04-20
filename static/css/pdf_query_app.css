@@ -1,0 +1,348 @@
+:root {
+  --bg: #fdfaf6;
+  --text: #333;
+  --input-text: #333;
+  --primary: #c3b1e1;
+  --accent: #decdf4;
+  --card: #ffffff;
+  --sidebar: #f5f0f8;
+}
+[data-theme="dark"] {
+  --bg: #1c1c1c;
+  --text: #e5e5e5;
+  --input-text: #e5e5e5;
+  --primary: #a084ca;
+  --accent: #2e2a3e;
+  --card: #2a2a2a;
+  --sidebar: #1f1f1f;
+}
+
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font-family: 'Segoe UI', sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  display: flex;
+}
+
+main {
+  margin-left: 220px;
+  margin-top: 60px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 60px);
+  padding: 1rem;
+}
+
+.sidebar {
+  width: 220px;
+  background: var(--sidebar);
+  padding: 1rem;
+  height: 100vh;
+  position: fixed;
+  left: 0;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.sidebar .logo {
+  font-size: 2rem;
+  font-weight: bold;
+  color: var(--primary);
+  margin-bottom: 1rem;
+}
+
+.sidebar nav ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.sidebar nav ul li {
+  margin: 0.8rem 0;
+}
+
+.sidebar nav ul li a {
+  color: var(--text);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+}
+
+.sidebar nav ul li a::before {
+  margin-right: 0.5rem;
+}
+
+.sidebar nav ul li a[href="/dashboard"]::before { content: "📊"; }
+.sidebar nav ul li a[href="/profile"]::before { content: "👤"; }
+.sidebar nav ul li a[href="/"]::before { content: "💬"; }
+.sidebar nav ul li a[href="/history"]::before { content: "🕓"; }
+
+
+.sidebar .folders {
+  margin-top: 2rem;
+}
+
+.sidebar .user-panel {
+  margin-top: 2rem;
+}
+
+.topbar {
+  position: fixed;
+  top: 0;
+  left: 220px;
+  right: 0;
+  height: 60px;
+  background: var(--sidebar);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.5rem;
+  border-bottom: 1px solid #ddd;
+  z-index: 1000;
+}
+
+.topbar div:first-child {
+  font-size: 1.2rem;
+  display: flex;
+  align-items: center;
+}
+
+.topbar .top-actions button {
+  background: none;
+  border: none;
+  font-size: 1rem;
+  cursor: pointer;
+  margin-left: 1rem;
+  color: var(--text);
+}
+.topbar .top-actions button::before { margin-right: 0.3rem; }
+.topbar .top-actions button:nth-child(1)::before { content: "🌓"; }
+.topbar .top-actions button:nth-child(2)::before { content: "⚙️"; }
+.topbar .top-actions button:nth-child(3)::before { content: "❓"; }
+.topbar .top-actions button:nth-child(4)::before { content: "🚪"; }
+
+.profile-card {
+  background: var(--card);
+  padding: 2rem;
+  border-radius: 10px;
+  max-width: 500px;
+}
+
+.profile-card h2 {
+  margin-top: 0;
+}
+
+.profile-card label {
+  display: block;
+  margin: 1rem 0 0.3rem;
+}
+
+.profile-card input {
+  width: 100%;
+  padding: 0.6rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: var(--card);
+}
+
+.profile-card button {
+  margin-top: 1.5rem;
+  background: var(--primary);
+  color: white;
+  padding: 0.7rem 1.5rem;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.dashboard-cards {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.card {
+  background: var(--card);
+  padding: 1rem;
+  border-radius: 10px;
+  flex: 1;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.dashboard-actions .actions button {
+  margin-right: 1rem;
+  margin-top: 0.5rem;
+  padding: 0.5rem 1rem;
+  border: none;
+  background: var(--primary);
+  color: white;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.user-history {
+  display: none;
+}
+
+.chat-history {
+  margin-bottom: 2rem;
+  background: var(--card);
+  display: flex;
+  flex-direction: column;
+  padding: 1rem;
+  border-radius: 8px;
+  align-items: stretch;
+}
+
+.history-folder {
+  display: flex;
+  align-items: baseline;
+  margin-bottom: 0.5rem;
+}
+
+input {
+  background: transparent;
+  font-size: 1.17em;
+  font-weight: bold;
+  font-family: inherit;
+  border: none;
+  outline: none;
+  color: var(--input-text);
+  box-sizing: border-box;
+}
+
+.chat-entry {
+  margin: 0.5rem 0;
+  padding: 0.6rem;
+  background: var(--accent);
+  border-radius: 5px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.chat-actions button {
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  margin-left: 0.5rem;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+
+.chat-actions button:hover {
+  background: #8c72b1;
+}
+
+.user-panel {
+  margin-top: 2rem;
+  font-size: 0.9rem;
+}
+
+
+#upload-section {
+  padding: 1rem;
+  background: var(--card);
+  border-bottom: 1px solid #ccc;
+}
+
+#chat {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem;
+  background: var(--accent);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.message {
+  max-width: 70%;
+  padding: 0.5rem 1rem;
+  border-radius: 10px;
+  line-height: 1.4;
+}
+.user { align-self: flex-end; background: #e3d7f5; }
+.bot { align-self: flex-start; background: var(--card); }
+
+#input-section {
+  display: flex;
+  border-top: 1px solid #ccc;
+  padding: 0.5rem;
+  background: var(--card);
+}
+
+#input-section input[type="text"] {
+  flex: 1;
+  padding: 0.5rem;
+  font-size: 1rem;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  margin-right: 0.5rem;
+}
+
+#input-section button {
+  padding: 0.5rem 1rem;
+  font-size: 1rem;
+  background: var(--primary);
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+#input-section button:disabled {
+  background: #aaa;
+  cursor: not-allowed;
+}
+
+#error-msg {
+  color: red;
+  padding: 0.5rem 1rem;
+  text-align: center;
+}
+
+input[type="file"] {
+  padding: 0.4rem;
+  border: 1px dashed var(--primary);
+  border-radius: 8px;
+  background: var(--bg);
+  cursor: pointer;
+}
+
+input[type="file"]::-webkit-file-upload-button {
+  visibility: hidden;
+}
+
+input[type="file"]::before {
+  content: '📄 Choose a PDF';
+  display: inline-block;
+  background: var(--primary);
+  color: white;
+  padding: 0.4rem 1rem;
+  border-radius: 5px;
+  width: 100%;
+  text-align: center;
+  box-sizing: border-box;
+  cursor: pointer;
+}
+
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(255, 0, 0, 0.7); }
+  70% { box-shadow: 0 0 0 10px rgba(255, 0, 0, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 0, 0, 0); }
+}
+
+#mic-btn.recording {
+  animation: pulse 1.2s infinite;
+  border-radius: 50%;
+  background-color: #f88;
+}

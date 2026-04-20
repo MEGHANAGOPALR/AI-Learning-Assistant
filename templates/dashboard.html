@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Dashboard - Learning Assist</title>
+  <link rel="stylesheet" href="/static/css/pdf_query_app.css">
+  <script src="/static/js/pdf_query_app.js"></script>
+</head>
+<body data-theme="light">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div>
+      <div class="logo">🧠 LA</div>
+      <h2>Learning Assist</h2>
+      <nav>
+        <ul>
+          <li><a href="/dashboard">Dashboard</a></li>
+          <li><a href="/profile" class="active">Profile</a></li>
+          <li><a href="/">Chat</a></li>
+          <li><a href="/history">History</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="user-panel"></div>
+  </aside>
+  <!-- Top Bar -->
+  <div class="topbar">
+    <div><strong>📊 Dashboard</strong></div>
+    <div class="top-actions">
+      <button onclick="toggleTheme()">Theme</button>
+      <button onclick="location.href='/settings'">Settings</button>
+      <button onclick="location.href='/help'">Help</button>
+      <button onclick="location.href='/login'">Logout</button>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main>
+    <header>
+      <h1>Welcome to Your Dashboard</h1>
+      <p class="subheading">Here’s a quick overview of your activity and tools</p>
+    </header>
+
+    <section class="dashboard-cards">
+      <div class="card">
+        <h3>📄 Uploaded PDFs</h3>
+        <p>12 documents</p>
+      </div>
+      <div class="card">
+        <h3>❓ Conversations</h3>
+        <p>37 questions asked</p>
+      </div>
+    </section>
+
+    <section class="dashboard-actions">
+      <h2>⚡ Quick Actions</h2>
+      <div class="actions">
+        <button onclick="location.href='/'">💬 Open Chat</button>
+        <button onclick="showMessageBar('Coming soon!')">➕ New Folder</button>
+        <button onclick="location.href='/profile'">👤 Edit Profile</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

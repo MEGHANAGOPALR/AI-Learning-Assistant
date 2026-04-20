@@ -1,0 +1,7 @@
+fastapi
+jinja2
+uvicorn
+pypdf
+openai
+python-multipart
+certifi

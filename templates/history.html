@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>🕓 History - Learning Assist</title>
+  <script src="/static/js/pdf_query_app.js"></script>
+  <link rel="stylesheet" href="/static/css/pdf_query_app.css" />
+</head>
+<body data-theme="light">
+  <aside class="sidebar">
+    <div>
+      <div class="logo">🧠 LA</div>
+      <h2>Learning Assist</h2>
+      <nav>
+        <ul>
+          <li><a href="/dashboard">Dashboard</a></li>
+          <li><a href="/profile">Profile</a></li>
+          <li><a href="/">Chat</a></li>
+          <li><a href="/history" class="active">History</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="user-panel"></div>
+  </aside>
+
+  <div class="topbar">
+    <div><strong>History</strong></div>
+    <div class="top-actions">
+      <button onclick="toggleTheme()">Theme</button>
+      <button onclick="location.href='/settings'">Settings</button>
+      <button onclick="location.href='/help'">Help</button>
+      <button onclick="location.href='/login'">Logout</button>
+    </div>
+  </div>
+
+  <main class="main">
+    <h2>📜 Your Chat History</h2>
+    <div id="historyContainer">Loading history...</div>
+  </main>
+
+  <div id="user-history" class="user-history">
+      <div id="user_email">{{ user_email }}</div>
+      <div id="history_data">{{ history_data | tojson }}</div>
+  </div>
+
+
+  <script>
+    function toggleTheme() {
+      const body = document.body;
+      const currentTheme = body.getAttribute("data-theme");
+      const newTheme = currentTheme === "dark" ? "light" : "dark";
+      body.setAttribute("data-theme", newTheme);
+      localStorage.setItem("theme", newTheme);
+    }
+
+
+    function loadHistory() {
+      const container = document.getElementById("historyContainer");
+      container.innerHTML = "";
+
+      try {
+        const historyDiv = document.getElementById("history_data");
+        const jsonStr = historyDiv.textContent.trim();
+        const data = JSON.parse(jsonStr);
+
+        if (!data || Object.keys(data).length === 0) {
+          container.innerText = "No history found.";
+          return;
+        }
+
+        Object.entries(data).forEach(([title, entries]) => {
+          if (!Array.isArray(entries) || entries.length === 0) return;
+          const chatBlock = document.createElement("div");
+          chatBlock.className = "chat-history";
+
+          // Only show the title input once per group (use the first chat's id and title)
+          const firstChat = entries[0];
+          const titleHeader = document.createElement("div");
+          titleHeader.className = "history-folder";
+          titleHeader.innerHTML = `📄 <input id="title" value="${firstChat.title}" onchange="renameTitle('${firstChat.chat_id}', this.value)" />`;
+          chatBlock.appendChild(titleHeader);
+
+          entries.forEach(chat => {
+            const chatDiv = document.createElement("div");
+            chatDiv.className = "chat-entry";
+
+            const time = new Date(chat.timestamp).toLocaleString();
+
+            chatDiv.innerHTML = `
+                <div style="align-self: flex-start;">
+                <strong>PDF Filename:</strong> ${chat.pdf_filename}<br/>
+                <strong>Timestamp:</strong> ${time}
+                </div>
+              <div class="chat-actions">
+                <a href="/chat/${chat.chat_id}">
+                  <button>Continue Chat</button>
+                </a>
+              </div>
+            `;
+
+            chatBlock.appendChild(chatDiv);
+          });
+
+          container.appendChild(chatBlock);
+        });
+      } catch (err) {
+        console.error("Error parsing or rendering history:", err);
+        container.innerText = "Error loading history.";
+      }
+    }
+
+    function renameTitle(chatID, chatTitle) {
+      if(!chatID || !chatTitle) {
+        showMessageBar("Chat ID and title cannot be empty.");
+        return;
+      }
+      fetch('/rename_title', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams({ chat_id: chatID, title: chatTitle })
+      })
+      .then(response => {
+          if (response.redirected) {
+              window.location.href = response.url;  // Redirect to profile page
+              return;
+          }
+          return response.json();
+      })
+      .then(data => {
+          if (data && data.success) loadHistory();
+          else if (data) showMessageBar("Rename failed: " + data.message);
+      })
+      .catch(error => console.error("Error:", error));
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      loadHistory();
+    });
+  </script>
+</body>
+</html>

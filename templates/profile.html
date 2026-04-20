@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>👤 Profile - Learning Assist</title>
+  <script src="/static/js/pdf_query_app.js"></script>
+  <link rel="stylesheet" href="/static/css/pdf_query_app.css">
+</head>
+<body data-theme="light">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div>
+      <div class="logo">🧠 LA</div>
+      <h2>Learning Assist</h2>
+      <nav>
+        <ul>
+          <li><a href="/dashboard">Dashboard</a></li>
+          <li><a href="/profile" class="active">Profile</a></li>
+          <li><a href="/">Chat</a></li>
+          <li><a href="/history">History</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="user-panel"></div>
+  </aside>
+  <!-- Top Bar -->
+  <div class="topbar">
+    <div><strong>👤 Profile</strong></div>
+    <div class="top-actions">
+      <button onclick="toggleTheme()">Theme</button>
+      <button onclick="location.href='/settings'">Settings</button>
+      <button onclick="location.href='/help'">Help</button>
+      <button onclick="location.href='/login'">Logout</button>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="main">
+    <div class="profile-card">
+      <h2>👤 Your Profile</h2>
+      <label for="name">Name</label>
+      <input type="text" id="name" value="{{name}}"/>
+
+      <label for="email">Email</label>
+      <input type="email" id="email" value="{{email}}" readonly style="color: #888;"/>
+
+      <button onclick="saveProfile()">Update Profile</button>
+    </div>
+  </main>
+
+  <script>
+  function saveProfile() {
+    const name = document.getElementById('name').value.trim();
+    const email = document.getElementById('email').value.trim();
+      if(!name || !email) {
+        showMessageBar("Name and email cannot be empty.");
+        return;
+      }
+      const params = new URLSearchParams();
+      params.append('name', name);
+      params.append('email', email);
+
+      fetch('/profile_submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: params.toString()
+      })
+      .then(response => {
+            if (response.redirected) {
+              window.location.href = response.url;  // Redirect to profile page
+              return;
+            }
+            if (response.ok) {
+              showMessageBar("Profile updated successfully!");
+              updateProfile();
+            }
+          return response;
+      })
+      .then(data => {
+        if (data && data.ok) {
+          updateProfile();
+        } else if (data) {
+          showMessageBar("Rename failed: " + (data.message || "Unknown error"));
+        }
+      })
+      .catch(error => console.error("Error:", error));
+    }
+
+  </script>
+</body>
+</html>

@@ -1,0 +1,208 @@
+<!-- FULL UPDATED CODE -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>📄 PDF Query Chat - Learning Assist</title>
+  <script src="/static/js/pdf_query_app.js"></script>
+  <link rel="stylesheet" href="/static/css/pdf_query_app.css" />
+</head>
+<body data-theme="light">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div>
+      <div class="logo">🧠 LA</div>
+      <h2>Learning Assist</h2>
+      <nav>
+        <ul>
+          <li><a href="/dashboard">Dashboard</a></li>
+          <li><a href="/profile" class="active">Profile</a></li>
+          <li><a href="/">Chat</a></li>
+          <li><a href="/history">History</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="user-panel"></div>
+  </aside>
+  <!-- Top Bar -->
+  <div class="topbar">
+    <div><strong>🤖 Chatbot</strong></div>
+    <div class="top-actions">
+      <button onclick="toggleTheme()">Theme</button>
+      <button onclick="location.href='/settings'">Settings</button>
+      <button onclick="location.href='/help'">Help</button>
+      <button onclick="location.href='/login'">Logout</button>
+    </div>
+  </div>
+
+  <main>
+    <section id="upload-section">
+      <form id="upload-form" enctype="multipart/form-data">
+        <label for="file-upload">Upload PDF:</label>
+        <input type="file" id="file-upload" name="file" accept=".pdf" required />
+      </form>
+      <div id="upload-status">
+        {% if chat_data %}
+          Query PDF: {{ chat_data.pdf_filename }}
+        {% endif %}
+      </div>
+    </section>
+
+    <section id="chat"></section>
+
+    <section id="input-section">
+      <input type="text" id="question-input" placeholder="Ask a question..." disabled />
+      <button id="mic-btn" title="Speak" style="margin-right: 0.5rem;">🎤</button>
+      <button id="send-btn" disabled>Send</button>
+    </section>
+
+    <div id="error-msg"></div>
+  </main>
+
+  <script>
+    const uploadForm = document.getElementById('upload-form');
+    const fileUpload = document.getElementById('file-upload');
+    const uploadStatus = document.getElementById('upload-status');
+    const chat = document.getElementById('chat');
+    const questionInput = document.getElementById('question-input');
+    const sendBtn = document.getElementById('send-btn');
+    const errorMsg = document.getElementById('error-msg');
+    const micBtn = document.getElementById('mic-btn');
+
+    let pdfUploaded = false;
+    let pdfFileName = '';
+
+    uploadForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+    });
+
+    fileUpload.addEventListener("change", async (e) => {
+      e.preventDefault();
+      errorMsg.textContent = '';
+      pdfFileName = fileUpload.files[0].name;
+      uploadStatus.textContent = "Uploading..." + pdfFileName;
+      const formData = new FormData();
+      formData.append('file', fileUpload.files[0]);
+      try {
+        const res = await fetch('/upload_pdf', { method: 'POST', body: formData });
+        const result = await res.json();
+        if (res.ok && result.success) {
+          uploadStatus.textContent = 'Query PDF: ' + pdfFileName;
+          pdfUploaded = true;
+          questionInput.disabled = false;
+          sendBtn.disabled = false;
+          questionInput.focus();
+          chat.innerHTML = '';
+        } else {
+          uploadStatus.textContent = 'Failed to upload PDF.';
+          errorMsg.textContent = result.error || 'Upload error';
+        }
+      } catch (err) {
+        uploadStatus.textContent = 'Failed to upload PDF.';
+        errorMsg.textContent = err.message;
+      }
+    });
+
+    sendBtn.addEventListener('click', sendQuestion);
+    questionInput.addEventListener('keypress', async (e) => {
+      if (e.key === 'Enter' && !sendBtn.disabled) {
+        e.preventDefault();
+        await sendQuestion();
+      }
+    });
+
+    async function sendQuestion() {
+      errorMsg.textContent = '';
+      const question = questionInput.value.trim();
+      if (!question || !pdfUploaded) return;
+
+      appendMessage(question, 'user');
+      questionInput.value = '';
+      sendBtn.disabled = true;
+      questionInput.disabled = true;
+
+      try {
+        const urlParams = new URLSearchParams(window.location.search);
+        const folder = urlParams.get('folder') || 'Default Folder';
+        const file = urlParams.get('file') || 'default.pdf';
+        const formData = new FormData();
+        formData.append('folder', folder);
+        formData.append('file', file);
+        formData.append('question', question);
+        const res = await fetch('/ask', { method: 'POST', body: formData });
+        
+        // If the response is a redirect, handle it
+        if (res.redirected) {
+          window.location.href = res.url;
+        } else {
+          const answer = await res.text();
+          appendMessage(answer, 'bot');
+        }
+
+      } catch (err) {
+        errorMsg.textContent = err.message;
+      } finally {
+        sendBtn.disabled = false;
+        questionInput.disabled = false;
+        questionInput.focus();
+        chat.scrollTop = chat.scrollHeight;
+      }
+    }
+
+    function appendMessage(text, sender) {
+      const msgDiv = document.createElement('div');
+      msgDiv.className = 'message ' + sender;
+      msgDiv.textContent = text;
+      chat.appendChild(msgDiv);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    function toggleTheme() {
+      const body = document.body;
+      const currentTheme = body.getAttribute("data-theme");
+      const newTheme = currentTheme === "dark" ? "light" : "dark";
+      body.setAttribute("data-theme", newTheme);
+      localStorage.setItem("theme", newTheme);
+    }
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      micBtn.disabled = true;
+      micBtn.title = "Voice input not supported";
+    } else {
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'en-US';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+      micBtn.addEventListener('click', () => recognition.start());
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        questionInput.value = transcript;
+        questionInput.focus();
+      };
+      recognition.onerror = (event) => {
+        errorMsg.textContent = 'Voice input error: ' + event.error;
+      };
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      {% if chat_data %}
+      const chatData = {{ chat_data|tojson|safe }};
+      pdfUploaded = true;
+      pdfFileName = chatData.pdf_filename;
+      questionInput.disabled = false;
+      sendBtn.disabled = false;
+      questionInput.focus();
+      if (chatData.messages) {
+        chatData.messages.forEach(chat => appendMessage(chat.content, chat.role === 'assistant' ? 'bot' : chat.role));
+      }
+      {% else %}
+      // No chat history available. Upload file or pick from history.
+      {% endif %}
+    });
+    {% if name and email %}
+    setUserInfo("{{ name }}", "{{ email }}");
+    {% endif %}
+  </script>
+</body>
+</html>

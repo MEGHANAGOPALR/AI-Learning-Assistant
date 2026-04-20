@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>👤 Profile - Learning Assist</title>
+  <style>
+    :root {
+      --bg: #fdfaf6;
+      --text: #333;
+      --primary: #c3b1e1;
+      --accent: #decdf4;
+      --card: #ffffff;
+      --sidebar: #f5f0f8;
+    }
+    [data-theme="dark"] {
+      --bg: #1c1c1c;
+      --text: #e5e5e5;
+      --primary: #a084ca;
+      --accent: #2e2a3e;
+      --card: #2a2a2a;
+      --sidebar: #1f1f1f;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+    }
+
+    .sidebar {
+      width: 220px;
+      background: var(--sidebar);
+      padding: 1rem;
+      height: 100vh;
+      position: fixed;
+      left: 0;
+      top: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .sidebar .logo {
+      font-size: 2rem;
+      font-weight: bold;
+      color: var(--primary);
+      margin-bottom: 1rem;
+    }
+
+    .sidebar nav ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .sidebar nav ul li {
+      margin: 0.8rem 0;
+    }
+
+    .sidebar nav ul li a {
+      color: var(--text);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+    }
+
+    .sidebar nav ul li a::before {
+      margin-right: 0.5rem;
+    }
+
+    .sidebar nav ul li a[href="/dashboard"]::before { content: "📊"; }
+    .sidebar nav ul li a[href="/profile"]::before { content: "👤"; }
+    .sidebar nav ul li a[href="/"]::before { content: "💬"; }
+    .sidebar nav ul li a[href="/history"]::before { content: "🕓"; }
+
+    .sidebar .folders {
+      margin-top: 2rem;
+    }
+
+    .sidebar .user-panel {
+      margin-top: 2rem;
+    }
+
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 220px;
+      right: 0;
+      height: 60px;
+      background: var(--sidebar);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.5rem;
+      border-bottom: 1px solid #ddd;
+      z-index: 1000;
+    }
+
+    .topbar div:first-child {
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+    }
+
+    .topbar div:first-child::before {
+      content: "👤";
+      margin-right: 0.5rem;
+    }
+
+    .topbar .top-actions button {
+      background: none;
+      border: none;
+      font-size: 1rem;
+      cursor: pointer;
+      margin-left: 1rem;
+      color: var(--text);
+    }
+
+    .topbar .top-actions button:nth-child(1)::before { content: "🌓"; }
+    .topbar .top-actions button:nth-child(2)::before { content: "⚙️"; }
+    .topbar .top-actions button:nth-child(3)::before { content: "❓"; }
+    .topbar .top-actions button:nth-child(4)::before { content: "🚪"; }
+
+    .main {
+      margin-left: 220px;
+      margin-top: 60px;
+      padding: 2rem;
+      flex: 1;
+    }
+
+    .profile-card {
+      background: var(--card);
+      padding: 2rem;
+      border-radius: 10px;
+      max-width: 500px;
+    }
+
+    .profile-card h2 {
+      margin-top: 0;
+    }
+
+    .profile-card label {
+      display: block;
+      margin: 1rem 0 0.3rem;
+    }
+
+    .profile-card input {
+      width: 100%;
+      padding: 0.6rem;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+
+    .profile-card button {
+      margin-top: 1.5rem;
+      background: var(--primary);
+      color: white;
+      padding: 0.7rem 1.5rem;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body data-theme="light">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div>
+      <div class="logo">🧠 LA</div>
+      <h2>Learning Assist</h2>
+      <nav>
+        <ul>
+          <li><a href="/dashboard">Dashboard</a></li>
+          <li><a href="/profile" class="active">Profile</a></li>
+          <li><a href="/">Chat</a></li>
+          <li><a href="history">History</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="user-panel"></div>
+  </aside>
+
+  <!-- Top Bar -->
+  <div class="topbar">
+    <div>Profile</div>
+    <div class="top-actions">
+      <button onclick="toggleTheme()">Theme</button>
+      <button onclick="location.href='/settings'">Settings</button>
+      <button onclick="location.href='/help'">Help</button>
+      <button onclick="location.href='/login'">Logout</button>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <!-- Same head, sidebar, topbar as above -->
+<main class="main">
+  <div class="profile-card">
+    <h2>❓ Help Center</h2>
+    <p>Need assistance? Here are a few things you can try:</p>
+    <ul>
+      <li>📄 Upload a PDF before asking questions</li>
+      <li>💬 Type your question clearly in the input field</li>
+      <li>⚙️ Check Settings to customize your experience</li>
+    </ul>
+    <p>If you're stuck, reach out at <a href="mailto:support@learningassist.ai">support@learningassist.ai</a></p>
+  </div>
+</main>
+
+<script>
+  function toggleTheme() {
+    const body = document.body;
+    const currentTheme = body.getAttribute("data-theme");
+    const newTheme = currentTheme === "dark" ? "light" : "dark";
+    body.setAttribute("data-theme", newTheme);
+    localStorage.setItem("theme", newTheme);
+  }
+  document.addEventListener("DOMContentLoaded", () => {
+    const savedTheme = localStorage.getItem("theme");
+    if (savedTheme) {
+      document.body.setAttribute("data-theme", savedTheme);
+    }
+
+    // ✅ Load user name and email from localStorage
+    const userPanel = document.querySelector('.user-panel');
+    const storedName = localStorage.getItem('userName');
+    const storedEmail = localStorage.getItem('userEmail');
+
+    if (userPanel && storedName && storedEmail) {
+      userPanel.innerHTML = `<p>👋 ${storedName}<br/><small>📧 ${storedEmail}</small></p>`;
+    }
+  });
+</script>
+
+</body>
+</html>
